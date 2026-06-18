@@ -8,12 +8,12 @@ metadata:
 spec:
   replicas: 2
   selector:
-    matchLabels: 
+    matchLabels:
       app: intent-classifier
   template:
-      metadata:
-        labels:
-          app: intent-classifier
+    metadata:
+      labels:
+        app: intent-classifier
     spec:
       containers:
         - name: intent-classifier
