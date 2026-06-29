@@ -119,3 +119,30 @@ graph TD
     Math -->|Generates Output Array| Runtime
     Runtime -->|Formats V2 JSON Response| Server
     Server -->|Returns HTTP 200 OK| Client
+
+##  KServer InferenceService in Action
+
+```
+~ $ kubectl logs -f intent-classifier-predictor-6c9764df66-nvcpc -c kserve-container -n intent
+/prod_venv/lib/python3.11/site-packages/sklearn/base.py:376: InconsistentVersionWarning: Trying to unpickle estimator CountVectorizer from version 1.8.0 when using version 1.5.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/prod_venv/lib/python3.11/site-packages/sklearn/base.py:376: InconsistentVersionWarning: Trying to unpickle estimator MultinomialNB from version 1.8.0 when using version 1.5.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/prod_venv/lib/python3.11/site-packages/sklearn/base.py:376: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.8.0 when using version 1.5.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+2026-06-29 10:55:37.178 1 kserve INFO [model_server.py:register_model():406] Registering model: intent-classifier
+2026-06-29 10:55:37.179 1 kserve INFO [model_server.py:setup_event_loop():286] Setting max asyncio worker threads as 6
+2026-06-29 10:55:37.208 1 kserve INFO [server.py:_register_endpoints():111] OpenAI endpoints not registered
+2026-06-29 10:55:37.208 1 kserve INFO [server.py:_register_endpoints():119] Time series endpoints not registered
+2026-06-29 10:55:37.208 1 kserve INFO [server.py:start():170] Starting uvicorn with 1 workers
+2026-06-29 10:55:37.302 1 uvicorn.error INFO:     Started server process [1]
+2026-06-29 10:55:37.302 1 uvicorn.error INFO:     Waiting for application startup.
+2026-06-29 10:55:37.304 1 kserve INFO [server.py:start():70] Starting gRPC server with 4 workers
+2026-06-29 10:55:37.304 1 kserve INFO [server.py:start():71] Starting gRPC server on [::]:8081
+2026-06-29 10:55:37.305 1 uvicorn.error INFO:     Application startup complete.
+2026-06-29 10:55:37.305 1 uvicorn.error INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+2026-06-29 11:04:58.792 1 kserve ERROR [errors.py:inference_error_handler():136] Exception:
+```
