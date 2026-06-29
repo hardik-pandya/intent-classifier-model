@@ -146,3 +146,108 @@ https://scikit-learn.org/stable/model_persistence.html#security-maintainability-
 2026-06-29 10:55:37.305 1 uvicorn.error INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 2026-06-29 11:04:58.792 1 kserve ERROR [errors.py:inference_error_handler():136] Exception:
 ```
+
+### Working Setup
+
+```
+C~ kubectl get pods -n intent
+NAME                                           READY   STATUS    RESTARTS   AGE
+intent-classifier-predictor-6c9764df66-nvcpc   1/1     Running   0          42m
+~ $ kubectl get svc -n intent
+NAME                          TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
+intent-classifier-predictor   ClusterIP   10.100.162.246   <none>        80/TCP    3d22h
+
+
+~ $ kubectl get pods -n kserve
+NAME                                         READY   STATUS    RESTARTS   AGE
+kserve-controller-manager-6d49cc494f-vgjpq   2/2     Running   0          5d1h
+~ $ kubectl logs kserve-controller-manager-6d49cc494f-vgjpq  -n kserve
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up client for manager"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up manager"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Registering Components."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up KServe v1alpha1 scheme"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up KServe v1beta1 scheme"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up gateway api scheme"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up core scheme"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up v1beta1 controller"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"v1beta1Controllers.InferenceService","msg":"The InferenceService controller won't watch serving.knative.dev/v1/Service resources because the CRD is not available."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"v1beta1Controllers.InferenceService","msg":"The InferenceService controller won't watch keda.sh/v1/ScaledObject resources because the CRD is not available."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"v1beta1Controllers.InferenceService","msg":"The InferenceService controller won't watch opentelemetry-collector resources because the CRD is not available."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"v1beta1Controllers.InferenceService","msg":"The InferenceService controller won't watch networking.istio.io/v1beta1/VirtualService resources because the CRD is not available."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up v1beta1 TrainedModel controller"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Setting up InferenceGraph controller"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"v1alpha1Controllers.InferenceGraph","msg":"The InferenceGraph controller won't watch serving.knative.dev/v1/Service resources because the CRD is not available."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"setting up webhook server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"registering webhooks to the webhook server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/mutate-pods"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"registering cluster serving runtime validator webhook to the webhook server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1alpha1-clusterservingruntime"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"registering serving runtime validator webhook to the webhook server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1alpha1-servingruntime"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"skip registering a mutating webhook, object does not implement admission.Defaulter or WithDefaulter wasn't called","GVK":"serving.kserve.io/v1alpha1, Kind=TrainedModel"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"serving.kserve.io/v1alpha1, Kind=TrainedModel","path":"/validate-serving-kserve-io-v1alpha1-trainedmodel"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1alpha1-trainedmodel"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"skip registering a mutating webhook, object does not implement admission.Defaulter or WithDefaulter wasn't called","GVK":"serving.kserve.io/v1alpha1, Kind=InferenceGraph"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"serving.kserve.io/v1alpha1, Kind=InferenceGraph","path":"/validate-serving-kserve-io-v1alpha1-inferencegraph"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1alpha1-inferencegraph"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"Registering a mutating webhook","GVK":"serving.kserve.io/v1beta1, Kind=InferenceService","path":"/mutate-serving-kserve-io-v1beta1-inferenceservice"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/mutate-serving-kserve-io-v1beta1-inferenceservice"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"serving.kserve.io/v1beta1, Kind=InferenceService","path":"/validate-serving-kserve-io-v1beta1-inferenceservice"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1beta1-inferenceservice"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"skip registering a mutating webhook, object does not implement admission.Defaulter or WithDefaulter wasn't called","GVK":"serving.kserve.io/v1alpha1, Kind=LocalModelCache"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"serving.kserve.io/v1alpha1, Kind=LocalModelCache","path":"/validate-serving-kserve-io-v1alpha1-localmodelcache"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Registering webhook","path":"/validate-serving-kserve-io-v1alpha1-localmodelcache"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"setup","msg":"Starting the Cmd."}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.metrics","msg":"Starting metrics server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.metrics","msg":"Serving metrics server","bindAddress":"127.0.0.1:8080","secure":false}
+{"level":"info","ts":"2026-06-24T09:43:26Z","msg":"starting server","name":"health probe","addr":"[::]:8081"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Starting webhook server"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.certwatcher","msg":"Updated current TLS certificate"}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.webhook","msg":"Serving webhook server","host":"","port":9443}
+{"level":"info","ts":"2026-06-24T09:43:26Z","logger":"controller-runtime.certwatcher","msg":"Starting certificate poll+watcher","interval":10}
+I0624 09:43:26.275280       1 leaderelection.go:257] attempting to acquire leader lease kserve/kserve-controller-manager-leader-lock...
+I0624 09:43:41.801436       1 leaderelection.go:271] successfully acquired lease kserve/kserve-controller-manager-leader-lock
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1beta1.InferenceService"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1.Deployment"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1.Service"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1.Ingress"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1alpha1.ServingRuntime"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","source":"kind source: *v1alpha1.ClusterServingRuntime"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting Controller","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferencegraph","controllerGroup":"serving.kserve.io","controllerKind":"InferenceGraph","source":"kind source: *v1alpha1.InferenceGraph"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"inferencegraph","controllerGroup":"serving.kserve.io","controllerKind":"InferenceGraph","source":"kind source: *v1.Deployment"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting Controller","controller":"inferencegraph","controllerGroup":"serving.kserve.io","controllerKind":"InferenceGraph"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting EventSource","controller":"trainedmodel","controllerGroup":"serving.kserve.io","controllerKind":"TrainedModel","source":"kind source: *v1alpha1.TrainedModel"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting Controller","controller":"trainedmodel","controllerGroup":"serving.kserve.io","controllerKind":"TrainedModel"}
+{"level":"info","ts":"2026-06-24T09:43:41Z","msg":"Starting workers","controller":"trainedmodel","controllerGroup":"serving.kserve.io","controllerKind":"TrainedModel","worker count":1}
+{"level":"info","ts":"2026-06-24T09:43:42Z","msg":"Starting workers","controller":"inferenceservice","controllerGroup":"serving.kserve.io","controllerKind":"InferenceService","worker count":1}
+{"level":"info","ts":"2026-06-24T09:43:42Z","msg":"Starting workers","controller":"inferencegraph","controllerGroup":"serving.kserve.io","controllerKind":"InferenceGraph","worker count":1}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-mutating-webhook","msg":"Defaulting InferenceService","namespace":"intent","isvc":{"model":{"modelFormat":{"name":"sklearn"},"storageUri":"https://github.com/hardik-pandya/intent-classifier-model/releases/download/v1.0/intent_model.pkl","name":"","resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}}}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-validation-webhook","msg":"validate create","name":"intent-classifier"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-validation-webhook","msg":"Incoming predictor struct","predictor":{"model":{"modelFormat":{"name":"sklearn"},"storageUri":"https://github.com/hardik-pandya/intent-classifier-model/releases/download/v1.0/intent_model.pkl","name":"","resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}}}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"v1beta1Controllers.InferenceService","msg":"Inference service deployment mode ","deployment mode ":"Standard"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-mutating-webhook","msg":"Defaulting InferenceService","namespace":"intent","isvc":{"model":{"modelFormat":{"name":"sklearn"},"storageUri":"https://github.com/hardik-pandya/intent-classifier-model/releases/download/v1.0/intent_model.pkl","name":"","resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}}}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-validation-webhook","msg":"validate update","name":"intent-classifier"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"inferenceservice-v1beta1-validation-webhook","msg":"Incoming predictor struct","predictor":{"model":{"modelFormat":{"name":"sklearn"},"storageUri":"https://github.com/hardik-pandya/intent-classifier-model/releases/download/v1.0/intent_model.pkl","name":"","resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}}}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"KubeAPIWarningLogger","msg":"metadata.finalizers: \"inferenceservice.finalizers\": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"v1beta1Controllers.InferenceService","msg":"Reconciling inference service","apiVersion":"serving.kserve.io/v1beta1","isvc":"intent-classifier"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"CaBundleConfigMapReconciler","msg":"Reconciling CaBundleConfigMap","namespace":"intent"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"PredictorReconciler","msg":"Resolved container","container":"nil","podSpec":{"containers":[{"name":"kserve-container","image":"kserve/sklearnserver:v0.16.0","args":["--model_name=intent-classifier","--model_dir=/mnt/models","--http_port=8080"],"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}},"securityContext":{"capabilities":{"drop":["ALL"]},"privileged":false,"runAsNonRoot":true,"allowPrivilegeEscalation":false}}]}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"DeploymentReconciler","msg":"deployment reconcile","checkResult":0,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"ServiceReconciler","msg":"service reconcile","checkResult":0,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"kserve-pod-mutator-webhook","msg":"The Inference Service does not contain a logging spec. The global ConfigMap will be used as the logger configuration","name":"intent-classifier","namespace":"intent"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"kserve-pod-mutator-webhook","msg":"getLoggerConfig processing configuration","loggerConfig":{"image":"kserve/agent:v0.16.0","cpuRequest":"100m","cpuLimit":"1","memoryRequest":"100Mi","memoryLimit":"1Gi","defaultUrl":"http://default-broker","caBundle":"","caCertFile":"","tlsSkipVerify":false,"storage":null}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"HPAReconciler","msg":"HorizontalPodAutoscaler reconcile","checkResult":0,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"kserve-pod-mutator-webhook","msg":"The Inference Service does not contain a logging spec. The global ConfigMap will be used as the logger configuration","name":"intent-classifier","namespace":"intent"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"kserve-pod-mutator-webhook","msg":"getLoggerConfig processing configuration","loggerConfig":{"image":"kserve/agent:v0.16.0","cpuRequest":"100m","cpuLimit":"1","memoryRequest":"100Mi","memoryLimit":"1Gi","defaultUrl":"http://default-broker","caBundle":"","caCertFile":"","tlsSkipVerify":false,"storage":null}}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"v1beta1Controllers.InferenceService","msg":"Inference service deployment mode ","deployment mode ":"Standard"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"v1beta1Controllers.InferenceService","msg":"Reconciling inference service","apiVersion":"serving.kserve.io/v1beta1","isvc":"intent-classifier"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"CaBundleConfigMapReconciler","msg":"Reconciling CaBundleConfigMap","namespace":"intent"}
+{"level":"info","ts":"2026-06-25T12:38:03Z","logger":"PredictorReconciler","msg":"Resolved container","container":"nil","podSpec":{"containers":[{"name":"kserve-container","image":"kserve/sklearnserver:v0.16.0","args":["--model_name=intent-classifier","--model_dir=/mnt/models","--http_port=8080"],"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}},"securityContext":{"capabilities":{"drop":["ALL"]},"privileged":false,"runAsNonRoot":true,"allowPrivilegeEscalation":false}}]}}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"DeploymentReconciler","msg":"deployment reconcile","checkResult":2,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"ServiceReconciler","msg":"service reconcile","checkResult":2,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"HPAReconciler","msg":"HorizontalPodAutoscaler reconcile","checkResult":1,"err":null}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"v1beta1Controllers.InferenceService","msg":"Inference service deployment mode ","deployment mode ":"Standard"}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"v1beta1Controllers.InferenceService","msg":"Reconciling inference service","apiVersion":"serving.kserve.io/v1beta1","isvc":"intent-classifier"}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"CaBundleConfigMapReconciler","msg":"Reconciling CaBundleConfigMap","namespace":"intent"}
+{"level":"info","ts":"2026-06-25T12:38:04Z","logger":"PredictorReconciler","msg":"Resolved container","container":"nil","podSpec":{"containers":[{"name":"kserve-container","image":"kserve/sklearnserver:v0.16.0","args":["--model_name=intent-classifier","--model_dir=/mnt/models","--http_port=8080"],"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}},"securityContext":{"capabilities":{"drop":["ALL"]},"privileged":false,"runAsNonRoot":true,"allowPrivilegeEscalation":false}}]}}
